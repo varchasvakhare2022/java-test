@@ -1,7 +1,7 @@
 # Code API
 
 
-> **API Documentation** | Generated on 2026-06-08 14:51:55
+> **API Documentation** | Generated on 2026-06-08 18:05:16
 
 ---
 
@@ -12,13 +12,13 @@
 ## 1. Overview
 
 * **API Name:** Code API
-* **Purpose / Business Value:** The Code API provides endpoints for managing patients and appointments, allowing users to create, retrieve, update, and delete patient records and appointment details.
+* **Purpose / Business Value:** The Code API provides endpoints to manage patient records and appointments, allowing users to create, retrieve, update, and delete patient information and appointment details.
 * **Base URL:** `http://localhost:8080/api/v1`
 * **API Version:** v1
 * **Supported Formats:** JSON
 * **Detected Frameworks:** Spring Boot
 * **Total Endpoints:** 8
-* **Last Updated:** 2026-06-08 14:51:55
+* **Last Updated:** 2026-06-08 18:05:16
 
 ### Key Features
 
@@ -31,7 +31,7 @@
 
 | Method | Count | Description |
 |--------|-------|-------------|
-| `GET` | 3 | Data retrieval |
+| `GET` | 3 | Data retrieval, resource updates |
 | `POST` | 2 | Submit data and execute operations |
 | `PUT` | 1 | Resource updates |
 | `PATCH` | 1 | Resource updates |
@@ -42,7 +42,7 @@
 ## 2. Authentication & Authorization
 
 * **Authentication Type:** Token
-* **How to Obtain Credentials:** No authentication is required to access the API.
+* **How to Obtain Credentials:** No authentication is required for accessing the API.
 * **How to Pass Credentials:** Header
 
 ### Authentication Endpoints
@@ -67,7 +67,6 @@ The following headers are commonly used across all endpoints:
 
 | Header | Required | Description |
 |:-------|:--------:|:------------|
-| Authorization | Optional | Auth token (not required for this API) |
 | Content-Type | Yes | application/json |
 
 ---
@@ -97,7 +96,7 @@ The following headers are commonly used across all endpoints:
 | Error Code | Description |
 |:----------:|:------------|
 | `VALIDATION_ERROR` | Input validation failed |
-| `NOT_FOUND` | Requested resource not found |
+| `NOT_FOUND` | Requested resource was not found |
 
 ---
 
@@ -116,17 +115,24 @@ The following headers are commonly used across all endpoints:
 
 🔄 **Idempotent:** This operation is idempotent - multiple identical requests have the same effect as a single request.
 
-**Description:** The GET /api/v1/appointments endpoint retrieves a list of appointments based on optional query parameters such as patientId and providerId.
+**Description:** The GET /api/v1/appointments endpoint retrieves a list of appointments based on optional query parameters such as patientId, providerId, and date range (from and to).
 
 **Request Headers:**
 
-| Header | Required | Value |
-|:-------|:--------:|:------|
-| Authorization | Yes | Token |
+No required request headers.
+
+**Query Parameters:**
+
+| Name | Type | Required | Description |
+|:-----|:----:|:--------:|:------------|
+| `patientId` | string | No | Query parameter |
+| `providerId` | string | No | Query parameter |
+| `from` | string | No | Query parameter |
+| `to` | string | No | Query parameter |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `200 Success`
 
 ```json
 {
@@ -159,31 +165,24 @@ The following headers are commonly used across all endpoints:
 
 **cURL:**
 ```bash
-curl -X GET 'http://localhost:8080/api/v1/api/v1/appointments' \
-  -H 'Authorization: Token <token> YOUR_TOKEN'
+curl -X GET 'http://localhost:8080/api/v1/appointments?patientId=value&providerId=value&from=value&to=value'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/appointments'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/appointments?patientId=value&providerId=value&from=value&to=value'
 
-response = requests.get(url, headers=headers)
+response = requests.get(url)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/appointments';
+const url = 'http://localhost:8080/api/v1/appointments?patientId=value&providerId=value&from=value&to=value';
 const options = {
   method: 'GET',
-  headers: {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-  }
 };
 
 fetch(url, options)
@@ -204,7 +203,7 @@ fetch(url, options)
 **Method:** POST
 **Endpoint:** `/api/v1/appointments`
 
-**Description:** This endpoint allows clients to schedule an appointment by providing necessary details such as patient ID, provider ID, appointment start time, and reason for the appointment.
+**Description:** The POST /api/v1/appointments endpoint is designed to schedule a new appointment for a patient with a healthcare provider.
 
 **Validation:** Request body is not validated (no `@Valid` annotation).
 
@@ -212,49 +211,37 @@ fetch(url, options)
 
 | Header | Required | Value |
 |:-------|:--------:|:------|
-| Authorization | Yes | Token |
 | Content-Type | Yes | application/json |
 
 **Request Body:**
 
 ```json
 {
-  "type": "object",
-  "properties": {
-    "patientId": "generic-patient-id",
-    "providerId": "generic-provider-id",
-    "startsAt": "2023-10-01T10:00:00Z",
-    "reason": "Routine check-up"
-  },
-  "required": "true",
-  "has_wrapper": "false",
-  "http_status_code": "201"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "startsAt": "example_startsAt",
+  "reason": "example_reason"
 }
 ```
 
 | Field | Type | Required | Description |
 |:------|:----:|:--------:|:------------|
-| `type` | object | No | Field value |
-| `properties` | string | No | Field value |
-| `required` | string | No | Field value |
-| `has_wrapper` | string | No | Field value |
-| `http_status_code` | string | No | Field value |
+| `patientId` | string | Yes | Field value |
+| `providerId` | string | Yes | Field value |
+| `startsAt` | string | Yes | Field value |
+| `reason` | string | Yes | Field value |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `201 Created`
 
 ```json
 {
-  "type": "object",
-  "properties": {
-    "appointmentId": "generic-appointment-id",
-    "patientId": "generic-patient-id",
-    "providerId": "generic-provider-id",
-    "startsAt": "2023-10-01T10:00:00Z",
-    "status": "scheduled",
-    "reason": "Routine check-up"
-  }
+  "id": "abc123",
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "startsAt": "example_startsAt",
+  "reason": "example_reason"
 }
 ```
 
@@ -262,87 +249,47 @@ fetch(url, options)
 
 | Status Code | Scenario | Description |
 |:------------|:---------|:------------|
-| `200` | Successful request | Successful request |
-| `201` | Resource created successfully | Source: HttpStatus |
+| `201` | Resource created successfully | Source: Spring handler |
 
-
-**Response Examples by Status Code:**
-
-**200 OK:**
-```json
-{
-  "type": "object",
-  "properties": {
-    "appointmentId": "generic-appointment-id",
-    "patientId": "generic-patient-id",
-    "providerId": "generic-provider-id",
-    "startsAt": "2023-10-01T10:00:00Z",
-    "status": "scheduled",
-    "reason": "Routine check-up"
-  }
-}
-```
-
-
-**⚠️ Validation Warnings:**
-
-- `type`: Type mismatch: expected object, got string
 
 **Code Examples:**
 
 **cURL:**
 ```bash
-curl -X POST 'http://localhost:8080/api/v1/api/v1/appointments' \
-  -H 'Authorization: Token <token> YOUR_TOKEN' \
+curl -X POST 'http://localhost:8080/api/v1/appointments' \
   -H 'Content-Type: application/json' \
-  -d '{"type": "object", "properties": {"patientId": "generic-patient-id", "providerId": "generic-provider-id", "startsAt": "2023-10-01T10:00:00Z", "reason": "Routine check-up"}, "required": "true", "has_wrapper": "false", "http_status_code": "201"}'
+  -d '{"patientId": "abc123", "providerId": "abc123", "startsAt": "example_startsAt", "reason": "example_reason"}'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/appointments'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/appointments'
 data = {
-  "type": "object",
-  "properties": {
-    "patientId": "generic-patient-id",
-    "providerId": "generic-provider-id",
-    "startsAt": "2023-10-01T10:00:00Z",
-    "reason": "Routine check-up"
-  },
-  "required": "true",
-  "has_wrapper": "false",
-  "http_status_code": "201"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "startsAt": "example_startsAt",
+  "reason": "example_reason"
 }
 
-response = requests.post(url, headers=headers, json=data)
+response = requests.post(url, json=data)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/appointments';
+const url = 'http://localhost:8080/api/v1/appointments';
 const options = {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Token <token> YOUR_TOKEN',
   },
   body: JSON.stringify({
-  "type": "object",
-  "properties": {
-    "patientId": "generic-patient-id",
-    "providerId": "generic-provider-id",
-    "startsAt": "2023-10-01T10:00:00Z",
-    "reason": "Routine check-up"
-  },
-  "required": "true",
-  "has_wrapper": "false",
-  "http_status_code": "201"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "startsAt": "example_startsAt",
+  "reason": "example_reason"
 })
 };
 
@@ -372,7 +319,6 @@ fetch(url, options)
 
 | Header | Required | Value |
 |:-------|:--------:|:------|
-| Authorization | Yes | Token |
 | Content-Type | Yes | application/json |
 
 **Path Parameters:**
@@ -385,36 +331,31 @@ fetch(url, options)
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required",
-  "has_wrapper": "sample_has_wrapper",
-  "http_status_code": "sample_http_status_code"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "status": "active",
+  "note": "example_note"
 }
 ```
 
 | Field | Type | Required | Description |
 |:------|:----:|:--------:|:------------|
-| `type` | object | No | Field value |
-| `properties` | string | No | Field value |
-| `required` | string | No | Field value |
-| `has_wrapper` | string | No | Field value |
-| `http_status_code` | string | No | Field value |
+| `patientId` | string | Yes | Field value |
+| `providerId` | string | Yes | Field value |
+| `status` | string | Yes | Field value |
+| `note` | string | Yes | Field value |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `200 Success`
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties"
+  "id": "abc123",
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "startsAt": "example_startsAt",
+  "reason": "example_reason"
 }
 ```
 
@@ -422,53 +363,40 @@ fetch(url, options)
 
 **cURL:**
 ```bash
-curl -X PATCH 'http://localhost:8080/api/v1/api/v1/appointments/{appointmentId}/status' \
-  -H 'Authorization: Token <token> YOUR_TOKEN' \
+curl -X PATCH 'http://localhost:8080/api/v1/appointments/123/status' \
   -H 'Content-Type: application/json' \
-  -d '{"type": {"id": 1, "name": "Sample type"}, "properties": "sample_properties", "required": "sample_required", "has_wrapper": "sample_has_wrapper", "http_status_code": "sample_http_status_code"}'
+  -d '{"patientId": "abc123", "providerId": "abc123", "status": "active", "note": "example_note"}'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/appointments/{appointmentId}/status'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/appointments/123/status'
 data = {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required",
-  "has_wrapper": "sample_has_wrapper",
-  "http_status_code": "sample_http_status_code"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "status": "active",
+  "note": "example_note"
 }
 
-response = requests.patch(url, headers=headers, json=data)
+response = requests.patch(url, json=data)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/appointments/{appointmentId}/status';
+const url = 'http://localhost:8080/api/v1/appointments/123/status';
 const options = {
   method: 'PATCH',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Token <token> YOUR_TOKEN',
   },
   body: JSON.stringify({
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required",
-  "has_wrapper": "sample_has_wrapper",
-  "http_status_code": "sample_http_status_code"
+  "patientId": "abc123",
+  "providerId": "abc123",
+  "status": "active",
+  "note": "example_note"
 })
 };
 
@@ -494,17 +422,24 @@ fetch(url, options)
 
 🔄 **Idempotent:** This operation is idempotent - multiple identical requests have the same effect as a single request.
 
-**Description:** The GET /api/v1/patients endpoint is designed to retrieve a paginated list of patients, allowing for optional filtering based on search criteria and status.
+**Description:** The GET /api/v1/patients endpoint retrieves a paginated list of patients, allowing users to filter results based on optional parameters such as search terms and patient status.
 
 **Request Headers:**
 
-| Header | Required | Value |
-|:-------|:--------:|:------|
-| Authorization | Yes | Token |
+No required request headers.
+
+**Query Parameters:**
+
+| Name | Type | Required | Description |
+|:-----|:----:|:--------:|:------------|
+| `page` | integer | No | Query parameter (Default: `1`) |
+| `limit` | integer | No | Query parameter (Default: `20`) |
+| `search` | string | No | Query parameter |
+| `status` | string | No | Query parameter |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `200 Success`
 
 ```json
 {
@@ -558,31 +493,24 @@ Response Format:
 
 **cURL:**
 ```bash
-curl -X GET 'http://localhost:8080/api/v1/api/v1/patients' \
-  -H 'Authorization: Token <token> YOUR_TOKEN'
+curl -X GET 'http://localhost:8080/api/v1/patients?page=1&limit=20&search=value&status=value'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/patients'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/patients?page=1&limit=20&search=value&status=value'
 
-response = requests.get(url, headers=headers)
+response = requests.get(url)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/patients';
+const url = 'http://localhost:8080/api/v1/patients?page=1&limit=20&search=value&status=value';
 const options = {
   method: 'GET',
-  headers: {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-  }
 };
 
 fetch(url, options)
@@ -604,13 +532,11 @@ fetch(url, options)
 
 🔄 **Idempotent:** This operation is idempotent - multiple identical requests have the same effect as a single request.
 
-**Description:** The GET /api/v1/patients/{patientId} endpoint retrieves detailed information about a specific patient identified by their unique patient ID.
+**Description:** The GET /api/v1/patients/{patientId} endpoint retrieves detailed information about a specific patient identified by the patientId.
 
 **Request Headers:**
 
-| Header | Required | Value |
-|:-------|:--------:|:------|
-| Authorization | Yes | Token |
+No required request headers.
 
 **Path Parameters:**
 
@@ -620,23 +546,19 @@ fetch(url, options)
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `200 Success`
 
 ```json
 {
-  "patientId": "UUID",
-  "name": "Ava Sharma",
-  "dateOfBirth": "1988-06-18",
-  "status": "active",
-  "recordNumber": "RPM-2201",
+  "id": "abc123",
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
   "conditions": [
-    "hypertension",
-    "diabetes"
+    "example1",
+    "example2"
   ],
-  "contactInfo": {
-    "phone": "+15551234567",
-    "email": "ava@example.com"
-  }
+  "contact": {}
 }
 ```
 
@@ -644,31 +566,24 @@ fetch(url, options)
 
 **cURL:**
 ```bash
-curl -X GET 'http://localhost:8080/api/v1/api/v1/patients/{patientId}' \
-  -H 'Authorization: Token <token> YOUR_TOKEN'
+curl -X GET 'http://localhost:8080/api/v1/patients/value'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/patients/value'
 
-response = requests.get(url, headers=headers)
+response = requests.get(url)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}';
+const url = 'http://localhost:8080/api/v1/patients/value';
 const options = {
   method: 'GET',
-  headers: {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-  }
 };
 
 fetch(url, options)
@@ -697,89 +612,102 @@ fetch(url, options)
 
 | Header | Required | Value |
 |:-------|:--------:|:------|
-| Authorization | Yes | Token |
 | Content-Type | Yes | application/json |
 
 **Request Body:**
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 ```
 
 | Field | Type | Required | Description |
 |:------|:----:|:--------:|:------------|
-| `type` | object | No | Field value |
-| `properties` | string | No | Field value |
-| `required` | string | No | Field value |
+| `fullName` | string | Yes | Field value |
+| `dateOfBirth` | string | Yes | Field value |
+| `deviceId` | string | Yes | Field value |
+| `conditions` | array | Yes | Field value |
+| `contact` | object | Yes | Field value |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `201 Created`
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties"
+  "id": "abc123",
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 ```
+
+**Possible Status Codes:**
+
+| Status Code | Scenario | Description |
+|:------------|:---------|:------------|
+| `201` | Resource created successfully | Source: Spring handler |
+
 
 **Code Examples:**
 
 **cURL:**
 ```bash
-curl -X POST 'http://localhost:8080/api/v1/api/v1/patients' \
-  -H 'Authorization: Token <token> YOUR_TOKEN' \
+curl -X POST 'http://localhost:8080/api/v1/patients' \
   -H 'Content-Type: application/json' \
-  -d '{"type": {"id": 1, "name": "Sample type"}, "properties": "sample_properties", "required": "sample_required"}'
+  -d '{"fullName": "John Doe", "dateOfBirth": "2025-01-14T00:00:00Z", "deviceId": "abc123", "conditions": ["example1", "example2"], "contact": {}}'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/patients'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/patients'
 data = {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 
-response = requests.post(url, headers=headers, json=data)
+response = requests.post(url, json=data)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/patients';
+const url = 'http://localhost:8080/api/v1/patients';
 const options = {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Token <token> YOUR_TOKEN',
   },
   body: JSON.stringify({
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 })
 };
 
@@ -803,7 +731,7 @@ fetch(url, options)
 
 🔄 **Idempotent:** This operation is idempotent - multiple identical requests have the same effect as a single request.
 
-**Description:** The PUT /api/v1/patients/{patientId} endpoint is designed to update the details of a specific patient identified by the patientId.
+**Description:** This endpoint allows for the updating of patient details in the system, specifically identified by the unique patientId.
 
 **Validation:** Request body is not validated (no `@Valid` annotation).
 
@@ -811,7 +739,6 @@ fetch(url, options)
 
 | Header | Required | Value |
 |:-------|:--------:|:------|
-| Authorization | Yes | Token |
 | Content-Type | Yes | application/json |
 
 **Path Parameters:**
@@ -824,32 +751,42 @@ fetch(url, options)
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "status": "active",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 ```
 
 | Field | Type | Required | Description |
 |:------|:----:|:--------:|:------------|
-| `type` | object | No | Field value |
-| `properties` | string | No | Field value |
-| `required` | string | No | Field value |
+| `fullName` | string | Yes | Field value |
+| `dateOfBirth` | string | Yes | Field value |
+| `status` | string | Yes | Field value |
+| `deviceId` | string | Yes | Field value |
+| `conditions` | array | Yes | Field value |
+| `contact` | object | Yes | Field value |
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `200 Success`
 
 ```json
 {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties"
+  "id": "abc123",
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 ```
 
@@ -857,49 +794,50 @@ fetch(url, options)
 
 **cURL:**
 ```bash
-curl -X PUT 'http://localhost:8080/api/v1/api/v1/patients/{patientId}' \
-  -H 'Authorization: Token <token> YOUR_TOKEN' \
+curl -X PUT 'http://localhost:8080/api/v1/patients/123' \
   -H 'Content-Type: application/json' \
-  -d '{"type": {"id": 1, "name": "Sample type"}, "properties": "sample_properties", "required": "sample_required"}'
+  -d '{"fullName": "John Doe", "dateOfBirth": "2025-01-14T00:00:00Z", "status": "active", "deviceId": "abc123", "conditions": ["example1", "example2"], "contact": {}}'
 ```
 
 **Python (requests):**
 ```python
 import requests
 
-url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
+url = 'http://localhost:8080/api/v1/patients/123'
 data = {
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "status": "active",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 }
 
-response = requests.put(url, headers=headers, json=data)
+response = requests.put(url, json=data)
 print(response.json())
 ```
 
 **JavaScript (fetch):**
 ```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}';
+const url = 'http://localhost:8080/api/v1/patients/123';
 const options = {
   method: 'PUT',
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': 'Token <token> YOUR_TOKEN',
   },
   body: JSON.stringify({
-  "type": {
-    "id": 1,
-    "name": "Sample type"
-  },
-  "properties": "sample_properties",
-  "required": "sample_required"
+  "fullName": "John Doe",
+  "dateOfBirth": "2025-01-14T00:00:00Z",
+  "status": "active",
+  "deviceId": "abc123",
+  "conditions": [
+    "example1",
+    "example2"
+  ],
+  "contact": {}
 })
 };
 
@@ -923,15 +861,11 @@ fetch(url, options)
 
 🔄 **Idempotent:** This operation is idempotent - multiple identical requests have the same effect as a single request.
 
-🔔 **Webhook:** This endpoint receives webhook callbacks.
-
 **Description:** The DELETE /api/v1/patients/{patientId} endpoint is designed to archive a patient record identified by the specified patientId.
 
 **Request Headers:**
 
-| Header | Required | Value |
-|:-------|:--------:|:------|
-| Authorization | Yes | Token |
+No required request headers.
 
 **Path Parameters:**
 
@@ -941,78 +875,23 @@ fetch(url, options)
 
 **Response**
 
-**Status Code:** `200 OK`
+**Status Code:** `204 No Content`
 
-```json
-{
-  "message": "Deleted successfully"
-}
-```
+No response body.
 
-**Code Examples:**
+**Possible Status Codes:**
 
-**cURL:**
-```bash
-curl -X DELETE 'http://localhost:8080/api/v1/api/v1/patients/{patientId}' \
-  -H 'Authorization: Token <token> YOUR_TOKEN'
-```
+| Status Code | Scenario | Description |
+|:------------|:---------|:------------|
+| `204` | Successful request with no content | Source: Spring handler |
 
-**Python (requests):**
-```python
-import requests
-
-url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}'
-headers = {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-}
-
-response = requests.delete(url, headers=headers)
-print(response.json())
-```
-
-**JavaScript (fetch):**
-```javascript
-const url = 'http://localhost:8080/api/v1/api/v1/patients/{patientId}';
-const options = {
-  method: 'DELETE',
-  headers: {
-    'Authorization': 'Token <token> YOUR_TOKEN',
-  }
-};
-
-fetch(url, options)
-  .then(response => response.json())
-  .then(data => console.log(data));
-```
-
----
 
 *Source: `SampleCarematixApiController.java`*
 
 
 ---
 
-## 6. Rate Limiting
-
-**Rate Limiting:** Enabled
-
-* **User:** 100/minute
-
-### Rate Limit Headers
-
-| Header | Description |
-|--------|-------------|
-| `X-RateLimit-Limit` | Total allowed requests per minute |
-| `X-RateLimit-Remaining` | Requests remaining in the current window |
-| `X-RateLimit-Reset` | Time when the rate limit will reset |
-
-### Retry Strategy
-
-When rate limited (429 status), wait for the time specified in `Retry-After` header.
-
----
-
-## 7. Versioning Strategy
+## 6. Versioning Strategy
 
 * **Strategy:** URL-based
 * **Current Version:** v1
@@ -1023,7 +902,7 @@ When rate limited (429 status), wait for the time specified in `Retry-After` hea
 
 ---
 
-## 8. Changelog
+## 7. Changelog
 
 | Version | Date | Changes |
 |---------|------|---------|
