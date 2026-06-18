@@ -1,0 +1,656 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Code API",
+    "version": "v1",
+    "description": "API documentation for Code API",
+    "contact": {
+      "name": "API Support"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/v1/patients": {
+      "get": {
+        "summary": "The GET /api/v1/patients endpoint retrieves a paginated list of patients, allowing users to filter r",
+        "description": "The GET /api/v1/patients endpoint retrieves a paginated list of patients, allowing users to filter results based on optional parameters such as search terms and patient status. This endpoint is primarily used in healthcare applications to display patient information efficiently, especially in scenarios where a large dataset needs to be navigated. Common error scenarios may include invalid pagination parameters or server issues, which could lead to HTTP 400 or 500 responses. Performance considerations include pagination with default values for page and limit, enabling efficient data retrieval. Security requirements are not explicitly defined in the provided code, but standard practices would suggest implementing authentication and authorization to protect sensitive patient data.",
+        "operationId": "get_api_v1_patients",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "patients": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "limit",
+                    "total",
+                    "patients"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "The POST /api/v1/patients endpoint is designed to create a new patient record in the system. This en",
+        "description": "The POST /api/v1/patients endpoint is designed to create a new patient record in the system. This endpoint is primarily used in healthcare applications where patient management is essential, allowing healthcare providers to register new patients with their details. Common error scenarios include validation failures when required fields are missing or incorrectly formatted, which would result in a 400 Bad Request response. There are no evident performance considerations such as pagination or rate limiting in the provided code. Security requirements are not explicitly mentioned, but it is typical for such endpoints to require authentication and authorization to ensure that only authorized personnel can create patient records.",
+        "operationId": "post_api_v1_patients",
+        "tags": [
+          "Spring Boot"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "dateOfBirth": {
+                    "type": "string"
+                  },
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "contact": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "dateOfBirth",
+                  "deviceId",
+                  "conditions",
+                  "contact"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "dateOfBirth": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "contact": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "dateOfBirth",
+                    "status",
+                    "deviceId",
+                    "conditions",
+                    "contact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patientId}": {
+      "get": {
+        "summary": "The GET /api/v1/patients/{patientId} endpoint retrieves detailed information about a specific patien",
+        "description": "The GET /api/v1/patients/{patientId} endpoint retrieves detailed information about a specific patient identified by the patientId. This endpoint is primarily used by healthcare providers and administrative staff to access patient records for review, updates, or consultations. Common error scenarios include a 404 Not Found if the patientId does not correspond to an existing patient, and a 400 Bad Request if the patientId format is invalid. There are no evident performance considerations such as pagination or rate limiting in the provided code. Security requirements for this endpoint may include authentication and authorization to ensure that only authorized personnel can access sensitive patient information.",
+        "operationId": "get_api_v1_patients_patientId",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "dateOfBirth": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "contact": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "dateOfBirth",
+                    "status",
+                    "deviceId",
+                    "conditions",
+                    "contact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "This endpoint allows for the updating of patient details in the system, specifically identified by t",
+        "description": "This endpoint allows for the updating of patient details in the system, specifically identified by the unique patientId. It is primarily used in healthcare applications where patient information needs to be modified, such as updating contact details or medical conditions. Common error scenarios include attempting to update a non-existent patient (404 Not Found) or providing invalid data in the request body (400 Bad Request). There are no evident performance considerations like pagination or rate limiting in the provided code. Security requirements are not explicitly stated, but it is typical for such endpoints to require authentication and authorization to ensure that only authorized personnel can update patient information.",
+        "operationId": "put_api_v1_patients_patientId",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "dateOfBirth": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "contact": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "dateOfBirth",
+                  "status",
+                  "deviceId",
+                  "conditions",
+                  "contact"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "fullName": {
+                      "type": "string"
+                    },
+                    "dateOfBirth": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "conditions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "contact": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fullName",
+                    "dateOfBirth",
+                    "status",
+                    "deviceId",
+                    "conditions",
+                    "contact"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "The DELETE /api/v1/patients/{patientId} endpoint is designed to archive a patient record identified ",
+        "description": "The DELETE /api/v1/patients/{patientId} endpoint is designed to archive a patient record identified by the specified patientId. This endpoint is primarily used in scenarios where a patient's data needs to be removed from active records while retaining it for future reference or compliance purposes. Common error scenarios include attempting to archive a non-existent patient, which would result in a 404 Not Found status, and potential server errors leading to a 500 Internal Server Error. There are no specific performance considerations such as pagination or rate limiting evident from the code, and security requirements would typically include authentication and authorization to ensure that only authorized personnel can archive patient records.",
+        "operationId": "delete_api_v1_patients_patientId",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful response"
+          }
+        }
+      }
+    },
+    "/api/v1/appointments": {
+      "get": {
+        "summary": "The GET /api/v1/appointments endpoint retrieves a list of appointments based on optional query param",
+        "description": "The GET /api/v1/appointments endpoint retrieves a list of appointments based on optional query parameters such as patientId, providerId, and date range (from and to). This endpoint is primarily used by healthcare providers and administrative staff to view scheduled appointments for patients. Common error scenarios include invalid UUID formats for patientId and providerId, which may lead to bad requests. Performance considerations include potential pagination for large datasets, though pagination is not explicitly implemented in the provided code. Security requirements may include authentication and authorization to ensure that only authorized users can access appointment data.",
+        "operationId": "get_api_v1_appointments",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "providerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "patientId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "providerId": {
+                        "type": "string"
+                      },
+                      "startsAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "patientId",
+                      "providerId",
+                      "startsAt",
+                      "status",
+                      "reason"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "The POST /api/v1/appointments endpoint is designed to schedule a new appointment for a patient with ",
+        "description": "The POST /api/v1/appointments endpoint is designed to schedule a new appointment for a patient with a healthcare provider. This endpoint is primarily used in healthcare applications where patients need to book appointments for consultations or treatments. Common error scenarios include invalid patient or provider IDs, which may result in a 400 Bad Request response. Performance considerations are not explicitly defined in the code, but typical API practices such as rate limiting and caching should be considered for production environments. Security requirements for this endpoint may include authentication and authorization to ensure that only valid users can schedule appointments.",
+        "operationId": "post_api_v1_appointments",
+        "tags": [
+          "Spring Boot"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "providerId": {
+                    "type": "string"
+                  },
+                  "startsAt": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "patientId",
+                  "providerId",
+                  "startsAt",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "patientId": {
+                      "type": "string"
+                    },
+                    "providerId": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "patientId",
+                    "providerId",
+                    "startsAt",
+                    "status",
+                    "reason"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/{appointmentId}/status": {
+      "patch": {
+        "summary": "The PATCH /api/v1/appointments/{appointmentId}/status endpoint is designed to update the status of a",
+        "description": "The PATCH /api/v1/appointments/{appointmentId}/status endpoint is designed to update the status of a specific appointment identified by appointmentId. This endpoint is primarily used in scenarios where the status of an appointment needs to be modified, such as confirming, canceling, or rescheduling an appointment. Common error scenarios include cases where the appointmentId does not exist (404 Not Found) or when the request body is invalid (400 Bad Request). Performance considerations are not explicitly mentioned, but standard practices such as rate limiting and caching may apply based on the overall API design. Security requirements typically involve ensuring that only authorized users can update appointment statuses, which may necessitate authentication and authorization mechanisms.",
+        "operationId": "patch_api_v1_appointments_appointmentId_status",
+        "tags": [
+          "Spring Boot"
+        ],
+        "parameters": [
+          {
+            "name": "appointmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "providerId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "patientId",
+                  "providerId",
+                  "status",
+                  "note"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "patientId": {
+                      "type": "string"
+                    },
+                    "providerId": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "patientId",
+                    "providerId",
+                    "startsAt",
+                    "status",
+                    "reason"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
